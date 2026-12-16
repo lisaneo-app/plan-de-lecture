@@ -51,7 +51,7 @@
   "dehors": "Au dehors",
   "textes": "Textes bibliques",
   "semaine": "Semaine",
-  "revue": "Dimanche de revue",
+  "revue": "Dimanche bilan",
   "ouvrirGouvernail": "Ouvrir le gouvernail",
   "precedente": "Semaine précédente",
   "suivante": "Semaine suivante",
@@ -95,5 +95,7 @@
   ],
   "sousQuestionR": "Toutes les cultures présentes sont-elles représentées, y compris dans la direction, selon l’appel, les compétences de chacun et leur bon témoignage, en Église et en dehors ?"
  },
- "firebase": null
+ "firebase": null,
+ "theme": "aurore",
+ "choixStyle": true
 }
