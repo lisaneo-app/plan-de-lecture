@@ -93,11 +93,13 @@ function construireOnglets() {
 }
 function aller(id) { etat.onglet = id; afficher(); window.scrollTo(0, 0); }
 function afficher() {
+  if (etat.onglet !== "groupe" && typeof arreterEcoutes === "function") arreterEcoutes();
   onglets().forEach(function (o) { var b = document.getElementById("tab-" + o.id); if (b) b.setAttribute("aria-selected", o.id === etat.onglet); });
   var main = document.getElementById("main");
   if (etat.onglet === "semaine") vueSemaine(main);
   else if (etat.onglet === "parcours") vueParcours(main);
   else if (etat.onglet === "gouvernail") vueGouvernail(main);
+  else if (etat.onglet === "groupe" && typeof vueGroupe === "function") vueGroupe(main);
   else main.innerHTML = '<p class="chargement">Bientôt disponible.</p>';
 }
 
