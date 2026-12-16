@@ -36,6 +36,7 @@ Promise.all([charger("data/config.json"), charger("data/weeks.json"), charger("d
   document.getElementById("titre").textContent = CFG.nom;
   document.getElementById("version").textContent = "v" + CFG.version;
   appliquerTheme();
+  appliquerBandeau();
   etat.semaine = semaineCourante();
   construireOnglets();
   afficher();
@@ -61,6 +62,23 @@ function appliquerTheme() {
     document.querySelector(".banner").insertBefore(sel, document.getElementById("version"));
   }
   if (sel) sel.value = t;
+}
+var BANDEAUX = [["aube", "Aube"], ["lumiere", "Lumière"], ["mosaique", "Mosaïque"], ["nuitor", "Nuit dorée"]];
+function appliquerBandeau() {
+  var q = (location.search.match(/bandeau=(\w+)/) || [])[1];
+  var b = q || store("bandeau") || CFG.bandeau || "aube";
+  if (!BANDEAUX.some(function (x) { return x[0] === b; })) b = "aube";
+  document.documentElement.setAttribute("data-bandeau", b);
+  if (q) store("bandeau", q);
+  var st = document.getElementById("sous-titre"); if (st) st.textContent = CFG.sousTitre || "";
+  var sel = document.getElementById("bandeau-choix");
+  if (!sel && CFG.choixStyle) {
+    sel = document.createElement("select"); sel.id = "bandeau-choix"; sel.setAttribute("aria-label", "Bandeau");
+    sel.innerHTML = BANDEAUX.map(function (x) { return '<option value="' + x[0] + '">Bandeau ' + x[1] + '</option>'; }).join("");
+    sel.onchange = function () { store("bandeau", sel.value); appliquerBandeau(); };
+    document.querySelector(".banner").insertBefore(sel, document.getElementById("version"));
+  }
+  if (sel) sel.value = b;
 }
 function onglets() { return CFG.onglets.filter(function (o) { return !o.necessite || CFG[o.necessite]; }); }
 function construireOnglets() {
@@ -90,7 +108,7 @@ function vueSemaine(main) {
   h += '<div class="semaines" id="chips" aria-label="Choisir la semaine">';
   WEEKS.forEach(function (x, i) { h += '<button type="button" data-i="' + i + '" aria-pressed="' + (i === etat.semaine) + '"' + (l[x.n] ? ' class="lu"' : "") + '>S' + x.n + '</button>'; });
   h += '</div>';
-  var revue = w.serie === "Dimanche Gouvernail";
+  var revue = w.serie === "Dimanche Bilan";
   h += '<div class="hero" style="background-image:url(\'' + imageSemaine(w.n) + '\')"><div class="texte"><div class="meta">' + esc(lib("semaine")) + ' ' + w.n + ' · ' + esc(cap(fmtDate(w.date))) + '</div><h2>' + esc(cap(w.name)) + '</h2><span class="serie">' + esc(cap(w.serie)) + '</span></div></div>';
   h += '<label class="lu-ligne"><input type="checkbox" id="lu"' + (l[w.n] ? " checked" : "") + '> ' + esc(lib("medite")) + '</label>';
   h += '<div class="grille">';

@@ -104,7 +104,7 @@ details.ref .txt sup{color:var(--accent);font-weight:800;font-size:.72rem;margin
 /* ===== Mise en page adaptative ===== */
 .grille{display:grid;gap:14px;grid-template-columns:1fr}
 .grille .carte{margin-bottom:0}
-select#style-choix{border:0;border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:.78rem;max-width:120px}
+
 select#style-choix option{color:#222}
 @media (min-width:700px){
   main{padding:20px 24px 0}.app{max-width:900px}
@@ -193,3 +193,36 @@ html[data-theme="magazine"] .carte h3{font-size:1.25rem}
 html[data-theme="magazine"] .mot.question,html[data-theme="magazine"] .mot.signal{background:#fff;border:1px solid var(--trait);border-left:5px solid var(--bord)}
 html[data-theme="magazine"] details.ref .txt{background:#fff}
 html[data-theme="magazine"] .liste-sem button{border-radius:4px}
+
+/* ---------- Bandeaux (data-bandeau) ---------- */
+.banner .titres{flex:1 1 55%;min-width:0}
+.banner .titres h1{flex:none;line-height:1.1}
+.banner .soustitre{display:block;font-size:.72rem;font-weight:600;opacity:.85;margin-top:2px;letter-spacing:.02em}
+.banner{flex-wrap:wrap}
+.banner select{border:0;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.28);color:inherit;font-weight:700;font-size:.78rem;order:5;flex:1 1 40%;min-width:0;max-width:none}
+.banner select option{color:#222}
+.banner .tag{display:none}
+.banner .titres h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:700px){.banner .titres{flex:1 1 0}.banner select{flex:0 0 auto;order:0}.banner .tag{display:inline;order:0}}
+/* Aube : verre dépoli flottant, lumineux */
+html[data-bandeau="aube"] .banner{margin:10px 12px 0;border-radius:22px;color:#2f348f;background:linear-gradient(120deg,rgba(255,236,214,.95),rgba(255,214,230,.92) 50%,rgba(226,220,255,.95));box-shadow:0 8px 24px rgba(47,52,143,.18),inset 0 0 0 1px rgba(255,255,255,.7)}
+html[data-bandeau="aube"] .banner img{background:#fff;box-shadow:0 0 0 3px #f5a623,0 4px 10px rgba(242,113,28,.35)}
+html[data-bandeau="aube"] .banner h1{background:linear-gradient(90deg,#2f348f,#7d4cc0 55%,#e8478b);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-bandeau="aube"] .banner .soustitre{color:#6b4a8f;opacity:1}
+/* Lumière : soleil d'or et dégradé vitrail */
+html[data-bandeau="lumiere"] .banner{color:#fff;background:radial-gradient(circle at 8% 0%,rgba(255,214,107,.95) 0,rgba(255,214,107,0) 42%),radial-gradient(circle at 95% 120%,rgba(232,71,139,.9) 0,rgba(232,71,139,0) 55%),linear-gradient(120deg,#2f348f,#6b3fb5 60%,#9b4cc0);border-radius:0 0 28px 28px;box-shadow:0 6px 20px rgba(47,52,143,.3)}
+html[data-bandeau="lumiere"] .banner img{box-shadow:0 0 0 4px rgba(255,214,107,.55),0 0 22px rgba(255,214,107,.9)}
+html[data-bandeau="lumiere"] .banner h1{text-shadow:0 2px 8px rgba(0,0,0,.3)}
+/* Mosaïque : lamelles de vitrail serties de plomb */
+html[data-bandeau="mosaique"] .banner{color:#fff;background:repeating-linear-gradient(115deg,rgba(25,18,60,.45) 0 2px,transparent 2px 64px),linear-gradient(115deg,#2f348f 0 22%,#7d4cc0 22% 46%,#e8478b 46% 70%,#f2711c 70% 88%,#f5a623 88%);border-radius:0 0 22px 22px;border-bottom:3px solid #f5a623}
+html[data-bandeau="mosaique"] .banner h1{text-shadow:0 2px 6px rgba(0,0,0,.4)}
+html[data-bandeau="mosaique"] .banner .soustitre{text-shadow:0 1px 4px rgba(0,0,0,.45);opacity:1}
+/* Nuit dorée : indigo profond, filet et étoiles d'or */
+html[data-bandeau="nuitor"] .banner{color:#ffe9b0;background:radial-gradient(circle at 20% 30%,rgba(255,214,107,.35) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,214,107,.3) 0 1.5px,transparent 2px),radial-gradient(circle at 90% 20%,rgba(255,255,255,.4) 0 1px,transparent 1.5px),linear-gradient(120deg,#17133a,#2a1f66 70%,#3a2478);background-size:90px 60px,120px 80px,70px 50px,auto;border-bottom:2px solid #f5a623;border-radius:0 0 22px 22px}
+html[data-bandeau="nuitor"] .banner img{box-shadow:0 0 0 2px #f5a623}
+html[data-bandeau="nuitor"] .banner h1{color:#ffd66b}
+@media(min-width:1000px){
+  html[data-bandeau="aube"] .banner{margin:16px 0 0}
+  html[data-bandeau="lumiere"] .banner,html[data-bandeau="mosaique"] .banner,html[data-bandeau="nuitor"] .banner{margin:16px 0 0;border-radius:22px}
+  .banner .soustitre{font-size:.85rem}
+}
