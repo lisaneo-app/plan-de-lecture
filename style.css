@@ -226,3 +226,35 @@ html[data-bandeau="nuitor"] .banner h1{color:#ffd66b}
   html[data-bandeau="lumiere"] .banner,html[data-bandeau="mosaique"] .banner,html[data-bandeau="nuitor"] .banner{margin:16px 0 0;border-radius:22px}
   .banner .soustitre{font-size:.85rem}
 }
+
+/* ---------- Gouvernail : même relief que le reste ---------- */
+.hero-g{min-height:200px;margin-bottom:14px}
+.hero-g .texte h2{margin:0 0 4px}
+.hero-g .intro{margin:0;font-weight:600;opacity:.95}
+.gform{background:linear-gradient(135deg,#fff,#f3ecff);border-color:#e3d6f7}
+html[data-theme="vitrail"] .gq{--lc2:var(--lc);border:0;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 62%,#14102f));box-shadow:0 6px 16px rgba(36,31,61,.18)}
+html[data-theme="vitrail"] .gq[data-l="C"]{--lc:#c27a08}
+html[data-theme="vitrail"] .gq[data-l="H"]{--lc:#0b8e8a}
+html[data-theme="vitrail"] .gq[data-l="R"]{--lc:#e8590c}
+html[data-theme="vitrail"] .gq[data-l="I"]{--lc:#3a3fb0}
+html[data-theme="vitrail"] .gq[data-l="S"]{--lc:#7d4cc0}
+html[data-theme="vitrail"] .gq[data-l="T"]{--lc:#2f8f4e}
+html[data-theme="vitrail"] .gq .lettre{background:#fff;color:var(--lc)}
+html[data-theme="vitrail"] .gq .q b{color:#fff}
+html[data-theme="vitrail"] .gq .choix button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#fff}
+html[data-theme="vitrail"] .gq .choix button[aria-pressed="true"]{background:#fff;border-color:#fff}
+html[data-theme="vitrail"] .gq .choix button[aria-pressed="true"][data-v="oui"]{color:#1f7a45}
+html[data-theme="vitrail"] .gq .choix button[aria-pressed="true"][data-v="revoir"]{color:#a86a00}
+html[data-theme="vitrail"] .gq .choix button[aria-pressed="true"][data-v="non"]{color:#b3261e}
+html[data-theme="vitrail"] .gq textarea{background:rgba(255,255,255,.94);border-color:transparent;color:#241f3d}
+html[data-theme="vitrail"] .gq .sous{background:rgba(255,255,255,.18)}
+html[data-theme="vitrail"] .gq .sous b,html[data-theme="vitrail"] .gq .sous p{color:#fff}
+html[data-theme="vitrail"] #gq + .gcarte{background:linear-gradient(135deg,#1d1850,#3a2478);border:0;color:#fff;box-shadow:0 6px 16px rgba(36,31,61,.25)}
+html[data-theme="vitrail"] #gq + .gcarte .prog span:not(.on){background:rgba(255,255,255,.22)}
+html[data-theme="vitrail"] #gq + .gcarte .verdict.idle{background:rgba(255,255,255,.2);color:#fff}
+html[data-theme="vitrail"] #gq + .gcarte label,html[data-theme="vitrail"] #gq + .gcarte .discret,html[data-theme="vitrail"] #gq + .gcarte p{color:#fff}
+html[data-theme="vitrail"] #gq + .gcarte .resume{background:rgba(255,255,255,.12);color:#fff}
+html[data-theme="vitrail"] #gq + .gcarte .champs input{background:#fff;color:#241f3d}
+html[data-theme="vitrail"] #gq + .gcarte .btn{background:linear-gradient(135deg,#f5a623,#e8478b);color:#fff}
+html[data-theme="vitrail"] #gq + .gcarte .btn.alt{background:transparent;color:#ffd66b;border-color:#ffd66b}
+html[data-theme="vitrail"] #arch{background:linear-gradient(135deg,#fff,#f3ecff)}
