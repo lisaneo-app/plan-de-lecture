@@ -77,6 +77,7 @@ function ecranAccueil(main, creation) {
     q("grp-creer").onclick = function () { creerGroupe(main, q("grp-nom").value, q("grp-prenom").value, q("grp-cc").value); };
   }
 }
+function dansUnAn() { return firebase.firestore.Timestamp.fromDate(new Date(Date.now() + 365 * 864e5)); }
 function nettoyerCode(c) { return String(c || "").trim().toUpperCase().replace(/\s+/g, ""); }
 function rejoindre(main, code, prenom) {
   code = nettoyerCode(code); prenom = String(prenom || "").trim();
@@ -86,7 +87,7 @@ function rejoindre(main, code, prenom) {
   ref.get().then(function (d) {
     if (!d.exists) { gmsg("Ce code ne correspond à aucun groupe.", true); return; }
     if (d.data().ferme === true && (d.data().admins || []).indexOf(FB.uid) < 0) { gmsg("Ce groupe n’accepte plus de nouveaux membres.", true); return; }
-    return ref.collection("membres").doc(FB.uid).set({ prenom: prenom, depuis: firebase.firestore.FieldValue.serverTimestamp() }).then(function () {
+    return ref.collection("membres").doc(FB.uid).set({ prenom: prenom, depuis: firebase.firestore.FieldValue.serverTimestamp(), expire: dansUnAn() }).then(function () {
       store("grp", { code: code }); store("grp.prenom", prenom); ouvrirGroupe(main, code);
     });
   }).catch(function (e) { gmsg(messageErreur(e), true); });
@@ -100,8 +101,8 @@ function creerGroupe(main, nom, prenom, cc) {
   cr.set({ code: cc }).then(function () {
     var b = db.batch();
     b.update(cr, { groupe: code });
-    b.set(db.collection("groups").doc(code), { nom: nom, admins: [FB.uid], ferme: false, creeLe: T });
-    b.set(db.collection("groups").doc(code).collection("membres").doc(FB.uid), { prenom: prenom, depuis: T });
+    b.set(db.collection("groups").doc(code), { nom: nom, admins: [FB.uid], ferme: false, creeLe: T, expire: dansUnAn() });
+    b.set(db.collection("groups").doc(code).collection("membres").doc(FB.uid), { prenom: prenom, depuis: T, expire: dansUnAn() });
     return b.commit();
   }).then(function () { store("grp", { code: code }); store("grp.prenom", prenom); ouvrirGroupe(main, code); })
     .catch(function (e) {
@@ -111,14 +112,20 @@ function creerGroupe(main, nom, prenom, cc) {
 }
 
 /* ---------- Vue du groupe ---------- */
+function prolonger(ref, g) {
+  var seuil = Date.now() + 300 * 864e5, e = g && g.expire && g.expire.toMillis ? g.expire.toMillis() : 0;
+  if (e < seuil) { ref.update({ expire: dansUnAn() }).catch(function () {}); }
+  ref.collection("membres").doc(FB.uid).update({ expire: dansUnAn() }).catch(function () {});
+}
 function ouvrirGroupe(main, code) {
   var ref = FB.db.collection("groups").doc(code);
-  GRP.semaine = etat.semaine; GRP.membres = []; GRP.evals = []; GRP.groupe = null;
+  GRP.rafraichi = false; GRP.semaine = etat.semaine; GRP.membres = []; GRP.evals = []; GRP.groupe = null;
   main.innerHTML = '<div id="grp-racine"><p class="chargement">Chargement du groupe…</p></div>';
   var premier = true;
   GRP.unsub.push(ref.onSnapshot(function (d) {
     if (!d.exists) { store("grp", null); arreterEcoutes(); ecranAccueil(main, false); gmsg("Ce groupe n’existe plus.", true); return; }
     GRP.groupe = d.data(); GRP.groupe.id = code; dessinerGroupe(ref);
+    if (!GRP.rafraichi) { GRP.rafraichi = true; prolonger(ref, GRP.groupe); }
   }, function (e) { store("grp", null); arreterEcoutes(); ecranAccueil(main, false); gmsg(e && e.code === "permission-denied" ? "Tu n’es plus membre de ce groupe." : messageErreur(e), true); }));
   GRP.unsub.push(ref.collection("membres").onSnapshot(function (s) {
     GRP.membres = s.docs.map(function (x) { var o = x.data(); o.uid = x.id; return o; });
@@ -206,7 +213,7 @@ function lierGroupe(ref) {
   var box = q("grp-gq"), tmp = null;
   var local = JSON.parse(JSON.stringify((monEval() || { r: {} }).r || {}));
   function enregistrer() {
-    var d = { uid: FB.uid, prenom: (GRP.membres.filter(function (m) { return m.uid === FB.uid; })[0] || {}).prenom || "", semaine: WEEKS[GRP.semaine].n, r: local, maj: firebase.firestore.FieldValue.serverTimestamp() };
+    var d = { uid: FB.uid, prenom: (GRP.membres.filter(function (m) { return m.uid === FB.uid; })[0] || {}).prenom || "", semaine: WEEKS[GRP.semaine].n, r: local, maj: firebase.firestore.FieldValue.serverTimestamp(), expire: dansUnAn() };
     ref.collection("evals").doc(FB.uid + "_" + d.semaine).set(d).then(function () { gmsg("Enregistré et partagé avec le groupe."); GRP.saisie = false; }).catch(function (e) { gmsg(messageErreur(e), true); });
   }
   box.querySelectorAll("button").forEach(function (b) {
