@@ -32,11 +32,10 @@ var ICONES = {
 function charger(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 Promise.all([charger("data/config.json"), charger("data/weeks.json"), charger("data/images.json")]).then(function (d) {
   CFG = d[0]; WEEKS = d[1]; IMG = d[2];
-  var c = CFG.couleurs || {}, root = document.documentElement.style;
-  Object.keys(c).forEach(function (k) { root.setProperty("--" + k, c[k]); });
   document.title = CFG.nom;
   document.getElementById("titre").textContent = CFG.nom;
   document.getElementById("version").textContent = "v" + CFG.version;
+  appliquerTheme();
   etat.semaine = semaineCourante();
   construireOnglets();
   afficher();
@@ -44,6 +43,25 @@ Promise.all([charger("data/config.json"), charger("data/weeks.json"), charger("d
   document.getElementById("main").innerHTML = '<p class="chargement">Impossible de charger le contenu. Vérifie la connexion puis recharge la page.</p>';
 });
 
+var THEMES = [["aurore", "Aurore"], ["nuit", "Nuit étoilée"], ["vitrail", "Vitrail"], ["magazine", "Magazine"]];
+function appliquerTheme() {
+  var q = (location.search.match(/theme=(\w+)/) || [])[1];
+  var t = q || store("theme") || CFG.theme || "aurore";
+  if (!THEMES.some(function (x) { return x[0] === t; })) t = "aurore";
+  document.documentElement.setAttribute("data-theme", t);
+  if (q) store("theme", q);
+  var c = CFG.couleurs || {}, root = document.documentElement.style;
+  Object.keys(c).forEach(function (k) { if (t === "aurore") root.setProperty("--" + k, c[k]); else root.removeProperty("--" + k); });
+  var meta = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(document.querySelector(".banner")).backgroundColor;
+  var sel = document.getElementById("style-choix");
+  if (!sel && CFG.choixStyle) {
+    sel = document.createElement("select"); sel.id = "style-choix"; sel.setAttribute("aria-label", "Style de l’appli");
+    sel.innerHTML = THEMES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join("");
+    sel.onchange = function () { store("theme", sel.value); appliquerTheme(); };
+    document.querySelector(".banner").insertBefore(sel, document.getElementById("version"));
+  }
+  if (sel) sel.value = t;
+}
 function onglets() { return CFG.onglets.filter(function (o) { return !o.necessite || CFG[o.necessite]; }); }
 function construireOnglets() {
   var box = document.getElementById("onglets"); box.innerHTML = "";
@@ -66,7 +84,7 @@ function afficher() {
 }
 
 /* ---------- Semaine ---------- */
-function carte(cls, icone, titre, corps) { return '<section class="carte"><div class="tete"><div class="pastille ' + cls + '">' + ICONES[icone] + '</div><h3>' + esc(titre) + '</h3></div>' + corps + '</section>'; }
+function carte(cls, icone, titre, corps) { return '<section class="carte s-' + cls.slice(2) + '"><div class="tete"><div class="pastille ' + cls + '">' + ICONES[icone] + '</div><h3>' + esc(titre) + '</h3></div>' + corps + '</section>'; }
 function vueSemaine(main) {
   var w = WEEKS[etat.semaine], l = lus(), h = "";
   h += '<div class="semaines" id="chips" aria-label="Choisir la semaine">';
@@ -75,9 +93,10 @@ function vueSemaine(main) {
   var revue = w.serie === "Dimanche Gouvernail";
   h += '<div class="hero" style="background-image:url(\'' + imageSemaine(w.n) + '\')"><div class="texte"><div class="meta">' + esc(lib("semaine")) + ' ' + w.n + ' · ' + esc(cap(fmtDate(w.date))) + '</div><h2>' + esc(cap(w.name)) + '</h2><span class="serie">' + esc(cap(w.serie)) + '</span></div></div>';
   h += '<label class="lu-ligne"><input type="checkbox" id="lu"' + (l[w.n] ? " checked" : "") + '> ' + esc(lib("medite")) + '</label>';
+  h += '<div class="grille">';
   if (w.caractere) h += carte("c-car", "car", lib("caractere"), '<p>' + esc(cap(w.caractere)) + '</p>');
   if (w.pratique) h += carte("c-pra", "pra", lib("pratique"), '<p>' + esc(cap(w.pratique)) + '</p>' + (w.examen ? '<div class="mot question"><b>' + esc(lib("question")) + '</b>' + esc(cap(w.examen)) + '</div>' : ""));
-  if (revue) h += '<section class="carte"><p><b>' + esc(lib("revue")) + '.</b> Reprends les semaines écoulées avec les six questions du gouvernail CHRIST.</p><button type="button" class="btn" id="vers-gouv">' + esc(lib("ouvrirGouvernail")) + '</button></section>';
+  if (revue) h += '<section class="carte s-rev"><p><b>' + esc(lib("revue")) + '.</b> Reprends les semaines écoulées avec les six questions du gouvernail CHRIST.</p><button type="button" class="btn" id="vers-gouv">' + esc(lib("ouvrirGouvernail")) + '</button></section>';
   if (w.valeur) h += carte("c-egl", "egl", lib("eglise"), '<p>' + esc(cap(w.valeur)) + '</p>' + (w.signal ? '<div class="mot signal"><b>' + esc(lib("signal")) + '</b>' + esc(cap(w.signal)) + '</div>' : ""));
   if (w.temoignage) h += carte("c-deh", "deh", lib("dehors"), '<p>' + esc(cap(w.temoignage)) + '</p>');
   if (w.refs && w.refs.length) {
@@ -87,8 +106,9 @@ function vueSemaine(main) {
       var vs = manque ? x.lsg : x[etat.version];
       r += '<details class="ref"><summary>' + esc(x.ref) + '</summary>' + (manque ? '<p class="discret">Numérotation différente dans cette version : texte Segond 1910 affiché.</p>' : "") + '<p class="txt">' + vs.map(function (v) { return '<sup>' + esc(v[0]) + '</sup>' + esc(v[1]); }).join(" ") + '</p></details>';
     });
-    h += carte("c-ver", "ver", lib("textes"), r);
+    h += carte("c-ver", "ver", lib("textes"), r).replace('class="carte', 'class="carte large');
   }
+  h += '</div>';
   h += '<div class="pied-semaine"><button type="button" id="prec"' + (etat.semaine === 0 ? " disabled" : "") + '>' + esc(lib("precedente")) + '</button><button type="button" id="suiv"' + (etat.semaine === WEEKS.length - 1 ? " disabled" : "") + '>' + esc(lib("suivante")) + '</button></div>';
   h += '<p class="pied">Textes bibliques : Louis Segond 1910 et Darby (domaine public).</p>';
   main.innerHTML = h;
@@ -132,19 +152,19 @@ function texteResume() {
   var s = "Gouvernail CHRIST : " + (brouillon.nom || "projet sans nom") + " (" + brouillon.perimetre + ")\n";
   CFG.gouvernail.questions.forEach(function (q) { var a = brouillon.r[q[0]] || {}; s += q[0] + " " + q[1] + " : " + (LABEL[a.v] || "pas de réponse") + (a.n ? " (" + a.n + ")" : "") + "\n"; });
   var x = (brouillon.r.x || {}).v; if (x) s += "Sous-question cultures (R) : " + LABEL[x] + "\n";
-  return s + "Prochaine revue : " + (brouillon.suite ? fmtDate(brouillon.suite) : "à fixer");
+  return s + "Prochain bilan : " + (brouillon.suite ? fmtDate(brouillon.suite) : "à fixer");
 }
 function vueGouvernail(main) {
   var G = CFG.gouvernail, h = '<div class="gcarte"><h2>' + esc(G.titre) + '</h2><p class="intro">' + esc(G.intro) + '</p><div class="champs"><label>Nom du projet<input id="g-nom" type="text" placeholder="Exemple : repas d’accueil de mars" value="' + esc(brouillon.nom) + '"></label><label>Périmètre<select id="g-per">' +
     ["Vie personnelle", "Église", "Dehors"].map(function (p) { return '<option' + (p === brouillon.perimetre ? " selected" : "") + '>' + p + '</option>'; }).join("") + '</select></label></div></div><div id="gq"></div>';
-  h += '<div class="gcarte"><div class="prog" aria-hidden="true">' + G.questions.map(function (q) { return '<span data-l="' + q[0] + '"></span>'; }).join("") + '</div><span id="verdict" class="verdict idle"></span><div class="champs" style="margin-top:14px"><label>Date de la prochaine revue<input id="g-suite" type="date" value="' + esc(brouillon.suite) + '"></label></div><div id="resume" class="resume"></div><div class="actions"><button class="btn" id="g-save" type="button">Enregistrer sur cet appareil</button><button class="btn alt" id="g-copy" type="button">Copier le résumé</button><button class="btn alt" id="g-new" type="button">Nouveau projet</button></div><p class="discret">Les réponses restent sur cet appareil. Rien n’est envoyé à un serveur.</p><p id="g-msg" class="discret" role="status"></p></div>';
-  h += '<div class="gcarte" id="arch"' + (archives.length ? "" : " hidden") + '><h3>Revues enregistrées</h3><div id="arch-liste"></div></div>';
+  h += '<div class="gcarte"><div class="prog" aria-hidden="true">' + G.questions.map(function (q) { return '<span data-l="' + q[0] + '"></span>'; }).join("") + '</div><span id="verdict" class="verdict idle"></span><div class="champs" style="margin-top:14px"><label>Date du prochain bilan<input id="g-suite" type="date" value="' + esc(brouillon.suite) + '"></label></div><div id="resume" class="resume"></div><div class="actions"><button class="btn" id="g-save" type="button">Enregistrer sur cet appareil</button><button class="btn alt" id="g-copy" type="button">Copier le résumé</button><button class="btn alt" id="g-new" type="button">Nouveau projet</button></div><p class="discret">Les réponses restent sur cet appareil. Rien n’est envoyé à un serveur.</p><p id="g-msg" class="discret" role="status"></p></div>';
+  h += '<div class="gcarte" id="arch"' + (archives.length ? "" : " hidden") + '><h3>Bilans enregistrés</h3><div id="arch-liste"></div></div>';
   main.innerHTML = h;
   dessinerQuestions();
   document.getElementById("g-nom").oninput = function (e) { brouillon.nom = e.target.value; sauver(); majBilan(); };
   document.getElementById("g-per").onchange = function (e) { brouillon.perimetre = e.target.value; sauver(); majBilan(); };
   document.getElementById("g-suite").onchange = function (e) { brouillon.suite = e.target.value; sauver(); majBilan(); };
-  document.getElementById("g-save").onclick = function () { archives.unshift({ nom: brouillon.nom, perimetre: brouillon.perimetre, le: new Date().toISOString(), data: JSON.parse(JSON.stringify(brouillon)) }); archives = archives.slice(0, 20); store("gouv.archives", archives); dessinerArchives(); msg("Revue enregistrée sur cet appareil."); };
+  document.getElementById("g-save").onclick = function () { archives.unshift({ nom: brouillon.nom, perimetre: brouillon.perimetre, le: new Date().toISOString(), data: JSON.parse(JSON.stringify(brouillon)) }); archives = archives.slice(0, 20); store("gouv.archives", archives); dessinerArchives(); msg("Bilan enregistré sur cet appareil."); };
   document.getElementById("g-copy").onclick = function () { var t = texteResume(); try { navigator.clipboard.writeText(t).then(function () { msg("Résumé copié."); }, function () { msg("Copie refusée : sélectionne le résumé ci-dessus et copie-le."); }); } catch (e) { msg("Copie refusée : sélectionne le résumé ci-dessus et copie-le."); } };
   document.getElementById("g-new").onclick = function () { brouillon = { nom: "", perimetre: "Vie personnelle", suite: "", r: {} }; sauver(); afficher(); };
   dessinerArchives(); majBilan();
