@@ -1,0 +1,99 @@
+{
+ "nom": "Caractère de Christ",
+ "version": "1.0.0",
+ "debut": "2027-01-03",
+ "couleurs": {
+  "fond": "#fff8f0",
+  "carte": "#ffffff",
+  "encre": "#241f3d",
+  "discret": "#6b6385",
+  "trait": "#efe3d3",
+  "primaire": "#2f348f",
+  "accent": "#f2711c",
+  "or": "#f5a623",
+  "turquoise": "#12a3a0",
+  "rose": "#e8478b",
+  "vert": "#4aa564",
+  "violet": "#7d4cc0",
+  "ok": "#2f8a55",
+  "attention": "#c98512",
+  "non": "#c4443f"
+ },
+ "onglets": [
+  {
+   "id": "semaine",
+   "titre": "Semaine",
+   "icone": "livre"
+  },
+  {
+   "id": "parcours",
+   "titre": "Parcours",
+   "icone": "chemin"
+  },
+  {
+   "id": "gouvernail",
+   "titre": "Gouvernail",
+   "icone": "gouvernail"
+  },
+  {
+   "id": "groupe",
+   "titre": "Groupe",
+   "icone": "famille",
+   "necessite": "firebase"
+  }
+ ],
+ "libelles": {
+  "caractere": "Le caractère de Christ",
+  "pratique": "À vivre cette semaine",
+  "question": "Une question pour moi",
+  "eglise": "Pour l’Église locale",
+  "signal": "Ce qui se verra",
+  "dehors": "Au dehors",
+  "textes": "Textes bibliques",
+  "semaine": "Semaine",
+  "revue": "Dimanche de revue",
+  "ouvrirGouvernail": "Ouvrir le gouvernail",
+  "precedente": "Semaine précédente",
+  "suivante": "Semaine suivante",
+  "medite": "J’ai médité cette semaine",
+  "cetteSemaine": "Cette semaine"
+ },
+ "gouvernail": {
+  "titre": "Le gouvernail CHRIST",
+  "intro": "Six questions à poser avant de lancer, de poursuivre ou de clore un projet.",
+  "questions": [
+   [
+    "C",
+    "Christ",
+    "Ce projet repose-t-il sur sa Personne, ou sur mon intérêt, la tradition ou la peur ?"
+   ],
+   [
+    "H",
+    "Humilité",
+    "Qui sert-on, et à quel coût pour moi ?"
+   ],
+   [
+    "R",
+    "Relations",
+    "Quel effet sur l’unité et la réconciliation ?"
+   ],
+   [
+    "I",
+    "Intégrité",
+    "Les moyens sont-ils aussi fidèles que le but ?"
+   ],
+   [
+    "S",
+    "Souffle (l’Esprit)",
+    "Ai-je prié, écouté et discerné avec d’autres ?"
+   ],
+   [
+    "T",
+    "Témoignage",
+    "Que verra le dehors ?"
+   ]
+  ],
+  "sousQuestionR": "Toutes les cultures présentes sont-elles représentées, y compris dans la direction, selon l’appel, les compétences de chacun et leur bon témoignage, en Église et en dehors ?"
+ },
+ "firebase": null
+}
