@@ -1,6 +1,6 @@
 {
  "nom": "Caractère de Christ",
- "version": "1.4.0",
+ "version": "1.4.1",
  "debut": "2027-01-03",
  "couleurs": {
   "fond": "#fff8f0",
@@ -33,12 +33,12 @@
   {
    "id": "gouvernail",
    "titre": "Gouvernail",
-   "icone": "gouvernail"
+   "icone": "phare"
   },
   {
    "id": "groupe",
    "titre": "Groupe",
-   "icone": "famille",
+   "icone": "groupe",
    "necessite": "firebase"
   }
  ],
