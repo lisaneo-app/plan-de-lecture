@@ -1,6 +1,6 @@
 {
  "nom": "Caractère de Christ",
- "version": "1.1.0",
+ "version": "1.2.0",
  "debut": "2027-01-03",
  "couleurs": {
   "fond": "#fff8f0",
@@ -96,8 +96,8 @@
   "sousQuestionR": "Toutes les cultures présentes sont-elles représentées, y compris dans la direction, selon l’appel, les compétences de chacun et leur bon témoignage, en Église et en dehors ?"
  },
  "firebase": null,
- "theme": "aurore",
- "choixStyle": true,
+ "theme": "vitrail",
+ "choixStyle": false,
  "sousTitre": "60 dimanches · 56 noms de Christ",
- "bandeau": "aube"
+ "bandeau": "nuitor"
 }
