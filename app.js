@@ -47,7 +47,7 @@ Promise.all([charger("data/config.json"), charger("data/weeks.json"), charger("d
 var THEMES = [["aurore", "Aurore"], ["nuit", "Nuit étoilée"], ["vitrail", "Vitrail"], ["magazine", "Magazine"]];
 function appliquerTheme() {
   var q = (location.search.match(/theme=(\w+)/) || [])[1];
-  var t = q || store("theme") || CFG.theme || "aurore";
+  var t = q || (CFG.choixStyle ? store("theme") : null) || CFG.theme || "aurore";
   if (!THEMES.some(function (x) { return x[0] === t; })) t = "aurore";
   document.documentElement.setAttribute("data-theme", t);
   if (q) store("theme", q);
@@ -66,7 +66,7 @@ function appliquerTheme() {
 var BANDEAUX = [["aube", "Aube"], ["lumiere", "Lumière"], ["mosaique", "Mosaïque"], ["nuitor", "Nuit dorée"]];
 function appliquerBandeau() {
   var q = (location.search.match(/bandeau=(\w+)/) || [])[1];
-  var b = q || store("bandeau") || CFG.bandeau || "aube";
+  var b = q || (CFG.choixStyle ? store("bandeau") : null) || CFG.bandeau || "aube";
   if (!BANDEAUX.some(function (x) { return x[0] === b; })) b = "aube";
   document.documentElement.setAttribute("data-bandeau", b);
   if (q) store("bandeau", q);
